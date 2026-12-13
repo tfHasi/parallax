@@ -18,8 +18,16 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          AuthBloc(AuthRepository(Dio(BaseOptions(baseUrl: baseUrl)))),
+      create: (_) => AuthBloc(
+        AuthRepository(
+          Dio(
+            BaseOptions(
+              baseUrl: baseUrl,
+              headers: {'x-mock-match-request-body': 'true'},
+            ),
+          ),
+        ),
+      ),
       child: MaterialApp(
         title: 'Parallax Orders',
         theme: ThemeData(useMaterial3: true),
