@@ -7,6 +7,7 @@ import '../bloc/dashboard_bloc.dart';
 import '../bloc/dashboard_event.dart';
 import '../bloc/dashboard_state.dart';
 import '../data/dashboard_repository.dart';
+import '../../orders/presentation/my_orders_page.dart';
 import 'widgets/finance_stats_card.dart';
 import 'widgets/order_stats_card.dart';
 import 'widgets/status_card.dart';
@@ -33,7 +34,18 @@ class _DashboardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Dashboard')),
+      appBar: AppBar(
+        title: const Text('Dashboard'),
+        actions: [
+          TextButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const MyOrdersPage()),
+            ),
+            icon: const Icon(Icons.receipt_long),
+            label: const Text('My Orders'),
+          ),
+        ],
+      ),
       body: BlocBuilder<DashboardBloc, DashboardState>(
         builder: (context, state) {
           return RefreshIndicator(
