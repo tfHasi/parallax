@@ -1,0 +1,83 @@
+import 'dart:convert';
+
+import 'package:dio/dio.dart';
+
+import 'order_model.dart';
+
+/// Retrieves order summaries and order records from the backend.
+class OrdersRepository {
+  OrdersRepository(this._dio);
+
+  static const String _loadErrorMessage =
+      'Could not load orders. Please check your connection and try again.';
+  static const List<String> _summaryKeys = [
+    'all',
+    'draft',
+    'confirmed',
+    'cancelled',
+    'delivered',
+    'partially_delivered',
+    'rescheduled',
+    'failed_to_deliver',
+  ];
+
+  final Dio _dio;
+
+  Future<Map<String, int>> getSummary() async {
+    try {
+      final response = await _dio.get('/orders/summary');
+      final data = _asJsonMap(_decodeResponse(response.data));
+      if (data == null) throw const OrdersException(_loadErrorMessage);
+
+      return {for (final key in _summaryKeys) key: _asInt(data[key])};
+    } on DioException catch (_) {
+      throw const OrdersException(_loadErrorMessage);
+    } on FormatException catch (_) {
+      throw const OrdersException(_loadErrorMessage);
+    }
+  }
+
+  Future<List<Order>> getOrders() async {
+    try {
+      final response = await _dio.get('/orders');
+      final data = _decodeResponse(response.data);
+      if (data is! List) throw const OrdersException(_loadErrorMessage);
+
+      return data
+          .whereType<Map>()
+          .map((item) => Order.fromJson(_asJsonMap(item)!))
+          .toList();
+    } on DioException catch (_) {
+      throw const OrdersException(_loadErrorMessage);
+    } on FormatException catch (_) {
+      throw const OrdersException(_loadErrorMessage);
+    }
+  }
+}
+
+/// Represents a request failure with a message suitable for the UI.
+class OrdersException implements Exception {
+  const OrdersException(this.message);
+
+  final String message;
+}
+
+Object? _decodeResponse(Object? responseData) {
+  if (responseData is String) return jsonDecode(responseData);
+  return responseData;
+}
+
+Map<String, dynamic>? _asJsonMap(Object? value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) {
+    return value.map<String, dynamic>(
+      (key, value) => MapEntry(key.toString(), value),
+    );
+  }
+  return null;
+}
+
+int _asInt(Object? value) {
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '') ?? 0;
+}
