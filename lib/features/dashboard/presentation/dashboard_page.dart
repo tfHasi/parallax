@@ -1,11 +1,107 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Placeholder destination shown after a successful login.
+import '../../../core/constants.dart';
+import '../bloc/dashboard_bloc.dart';
+import '../bloc/dashboard_event.dart';
+import '../bloc/dashboard_state.dart';
+import '../data/dashboard_repository.dart';
+import 'widgets/finance_stats_card.dart';
+import 'widgets/order_stats_card.dart';
+import 'widgets/status_card.dart';
+
+/// Provides dashboard state and starts loading when the page is opened.
 class DashboardPage extends StatelessWidget {
   const DashboardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: Center(child: Text('Dashboard')));
+    return BlocProvider(
+      create: (_) =>
+          DashboardBloc(DashboardRepository(Dio(BaseOptions(baseUrl: baseUrl))))
+            ..add(const DashboardRequested()),
+      child: const _DashboardContent(),
+    );
+  }
+}
+
+/// Renders dashboard states and refreshes data on user request.
+class _DashboardContent extends StatelessWidget {
+  const _DashboardContent();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Dashboard')),
+      body: BlocBuilder<DashboardBloc, DashboardState>(
+        builder: (context, state) {
+          return RefreshIndicator(
+            onRefresh: () => _refreshDashboard(context),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(16),
+              children: _buildContent(context, state),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  List<Widget> _buildContent(BuildContext context, DashboardState state) {
+    if (state is DashboardLoaded) {
+      return [
+        OrderStatsCard(
+          orderCount: state.data.orders.count,
+          totalDeliveryCharge: state.data.orders.totalDeliveryCharge,
+        ),
+        const SizedBox(height: 24),
+        FinanceStatsCard(
+          invoiceValue: state.data.finance.invoiceValue,
+          pendingInvoice: state.data.finance.pendingInvoice,
+          paidInvoiceValue: state.data.finance.paidInvoiceValue,
+          approvedInvoice: state.data.finance.approvedInvoice,
+        ),
+        const SizedBox(height: 24),
+        StatusCard(statuses: state.data.statuses),
+      ];
+    }
+
+    if (state is DashboardFailure) {
+      return [
+        SizedBox(
+          height: 320,
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(state.message, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: () => context.read<DashboardBloc>().add(
+                    const DashboardRequested(),
+                  ),
+                  child: const Text('Retry'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ];
+    }
+
+    return const [
+      SizedBox(height: 320, child: Center(child: CircularProgressIndicator())),
+    ];
+  }
+
+  Future<void> _refreshDashboard(BuildContext context) async {
+    final bloc = context.read<DashboardBloc>();
+    final requestComplete = bloc.stream.firstWhere(
+      (state) => state is DashboardLoaded || state is DashboardFailure,
+    );
+    bloc.add(const DashboardRequested());
+    await requestComplete;
   }
 }
