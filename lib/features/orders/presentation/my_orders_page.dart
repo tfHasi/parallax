@@ -3,6 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/widgets/app_drawer.dart';
+import '../../../core/widgets/app_top_bar.dart';
 import '../bloc/orders_summary_bloc.dart';
 import '../bloc/orders_summary_event.dart';
 import '../bloc/orders_summary_state.dart';
@@ -29,21 +32,56 @@ class MyOrdersPage extends StatelessWidget {
 class _MyOrdersContent extends StatelessWidget {
   const _MyOrdersContent();
 
-  static const List<({String key, String label})> _orderTypes = [
-    (key: 'all', label: 'All Orders'),
-    (key: 'draft', label: 'Draft'),
-    (key: 'confirmed', label: 'Confirmed'),
-    (key: 'cancelled', label: 'Cancelled'),
-    (key: 'delivered', label: 'Delivered'),
-    (key: 'partially_delivered', label: 'Partially Delivered'),
-    (key: 'rescheduled', label: 'Rescheduled'),
-    (key: 'failed_to_deliver', label: 'Failed to Deliver'),
+  static const List<({String key, String label, String iconAsset})>
+  _orderTypes = [
+    (
+      key: 'all',
+      label: 'All Orders',
+      iconAsset: 'lib/assets/icons/money_bag.png',
+    ),
+    (
+      key: 'draft',
+      label: 'Draft',
+      iconAsset: 'lib/assets/icons/money_exchange.png',
+    ),
+    (
+      key: 'confirmed',
+      label: 'Confirmed',
+      iconAsset: 'lib/assets/icons/tax.png',
+    ),
+    (
+      key: 'cancelled',
+      label: 'Cancelled',
+      iconAsset: 'lib/assets/icons/analytics.png',
+    ),
+    (
+      key: 'delivered',
+      label: 'Delivered',
+      iconAsset: 'lib/assets/icons/coins.png',
+    ),
+    (
+      key: 'partially_delivered',
+      label: 'Partially Delivered',
+      iconAsset: 'lib/assets/icons/approval.png',
+    ),
+    (
+      key: 'rescheduled',
+      label: 'Rescheduled',
+      iconAsset: 'lib/assets/icons/coins.png',
+    ),
+    (
+      key: 'failed_to_deliver',
+      label: 'Failed to Deliver',
+      iconAsset: 'lib/assets/icons/approval.png',
+    ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Orders')),
+      backgroundColor: AppColors.pageBackground,
+      appBar: const AppTopBar(title: 'My Orders'),
+      drawer: const AppDrawer(),
       body: BlocBuilder<OrdersSummaryBloc, OrdersSummaryState>(
         builder: (context, state) {
           return RefreshIndicator(
@@ -59,18 +97,19 @@ class _MyOrdersContent extends StatelessWidget {
     if (state is OrdersSummaryLoaded) {
       return GridView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 16),
         itemCount: _orderTypes.length,
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: 1.25,
+          crossAxisSpacing: 30,
+          mainAxisSpacing: 20,
+          childAspectRatio: 1,
         ),
         itemBuilder: (context, index) {
           final type = _orderTypes[index];
           return OrderTypeCard(
             label: type.label,
+            iconAsset: type.iconAsset,
             count: state.counts[type.key] ?? 0,
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(

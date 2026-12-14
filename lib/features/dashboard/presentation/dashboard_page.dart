@@ -5,11 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/app_drawer.dart';
+import '../../../core/widgets/app_top_bar.dart';
 import '../bloc/dashboard_bloc.dart';
 import '../bloc/dashboard_event.dart';
 import '../bloc/dashboard_state.dart';
 import '../data/dashboard_repository.dart';
-import '../../orders/presentation/my_orders_page.dart';
 import 'widgets/finance_stats_card.dart';
 import 'widgets/order_stats_card.dart';
 import 'widgets/status_card.dart';
@@ -37,54 +38,8 @@ class _DashboardContent extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        surfaceTintColor: AppColors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: true,
-        leading: Builder(
-          builder: (context) => IconButton(
-            onPressed: () => Scaffold.of(context).openDrawer(),
-            icon: const Icon(Icons.menu, color: AppColors.menuIcon),
-          ),
-        ),
-        title: Text('Dashboard', style: AppTextStyles.dashboardTitle),
-        actions: [
-          IconButton(
-            onPressed: () {},
-            tooltip: 'Notifications',
-            icon: const Icon(
-              Icons.notifications_none,
-              color: AppColors.appBarIcon,
-            ),
-          ),
-        ],
-      ),
-      drawer: Drawer(
-        child: SafeArea(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              ListTile(
-                leading: const Icon(
-                  Icons.receipt_long,
-                  color: AppColors.menuIcon,
-                ),
-                title: const Text('My Orders'),
-                onTap: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const MyOrdersPage(),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
+      appBar: const AppTopBar(title: 'Dashboard'),
+      drawer: const AppDrawer(),
       body: BlocBuilder<DashboardBloc, DashboardState>(
         builder: (context, state) {
           return RefreshIndicator(
