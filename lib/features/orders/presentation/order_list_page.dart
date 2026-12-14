@@ -3,10 +3,12 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants.dart';
+import '../bloc/export_cubit.dart';
 import '../bloc/orders_list_bloc.dart';
 import '../bloc/orders_list_event.dart';
 import '../bloc/orders_list_state.dart';
 import '../bloc/remarks_bloc.dart';
+import '../data/export_service.dart';
 import '../data/order_model.dart';
 import '../data/orders_repository.dart';
 import 'order_details_sheet.dart';
@@ -25,10 +27,15 @@ class OrderListPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          OrdersListBloc(OrdersRepository(Dio(BaseOptions(baseUrl: baseUrl))))
-            ..add(OrdersRequested(statusKey)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => OrdersListBloc(
+            OrdersRepository(Dio(BaseOptions(baseUrl: baseUrl))),
+          )..add(OrdersRequested(statusKey)),
+        ),
+        BlocProvider(create: (_) => ExportCubit(ExportService())),
+      ],
       child: _OrderListContent(title: title, statusKey: statusKey),
     );
   }
@@ -43,22 +50,71 @@ class _OrderListContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back',
-          icon: const Icon(Icons.arrow_back, size: 20),
-          onPressed: () => Navigator.of(context).pop(),
+    return BlocListener<ExportCubit, ExportState>(
+      listener: (context, state) {
+        if (state is ExportSuccess) {
+          final message = state.result.uploadedToFirestore
+              ? 'Excel saved and opened; uploaded to Firestore.'
+              : 'Excel saved and opened locally; too large to upload to Firestore.';
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(message)));
+        } else if (state is ExportFailure) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.message)));
+        }
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Back',
+            icon: const Icon(Icons.arrow_back, size: 20),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+          title: Text(title),
+          actions: [
+            BlocBuilder<OrdersListBloc, OrdersListState>(
+              builder: (context, ordersState) {
+                return BlocBuilder<ExportCubit, ExportState>(
+                  builder: (context, exportState) {
+                    if (ordersState is! OrdersListLoaded) {
+                      return const IconButton(
+                        tooltip: 'Download as Excel',
+                        onPressed: null,
+                        icon: Icon(Icons.download),
+                      );
+                    }
+                    if (exportState is ExportLoading) {
+                      return const Padding(
+                        padding: EdgeInsets.all(16),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      );
+                    }
+                    return IconButton(
+                      tooltip: 'Download as Excel',
+                      icon: const Icon(Icons.download),
+                      onPressed: () => context.read<ExportCubit>().exportOrders(
+                        ordersState.orders,
+                        statusKey,
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ],
         ),
-        title: Text(title),
-      ),
-      body: BlocBuilder<OrdersListBloc, OrdersListState>(
-        builder: (context, state) {
-          return RefreshIndicator(
-            onRefresh: () => _refreshOrders(context),
-            child: _buildContent(context, state),
-          );
-        },
+        body: BlocBuilder<OrdersListBloc, OrdersListState>(
+          builder: (context, state) {
+            return RefreshIndicator(
+              onRefresh: () => _refreshOrders(context),
+              child: _buildContent(context, state),
+            );
+          },
+        ),
       ),
     );
   }
