@@ -1,12 +1,20 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/constants.dart';
+
 /// Sends authentication requests and translates server failures for the UI.
 class AuthRepository {
-  AuthRepository(this._dio);
+  AuthRepository([Dio? dio]) : _dio = dio ?? Dio(BaseOptions(baseUrl: baseUrl));
 
   static const String _invalidCredentialsMessage = 'Invalid email or password.';
   static const String _serverErrorMessage =
       'Something went wrong. Please try again later.';
+  static const String _accountNotFoundMessage =
+      'No account found for this email';
+  static const String _forgotPasswordErrorMessage =
+      'Could not send reset instructions. Try again.';
+  static const String _forgotPasswordSuccessMessage =
+      'Password reset instructions sent';
 
   final Dio _dio;
 
@@ -34,6 +42,27 @@ class AuthRepository {
         throw const AuthException(_invalidCredentialsMessage);
       }
       throw const AuthException(_serverErrorMessage);
+    }
+  }
+
+  Future<String> forgotPassword(String email) async {
+    try {
+      final response = await _dio.post(
+        '/forgot-password',
+        data: {'email': email},
+      );
+      final data = response.data;
+
+      if (data is Map && data['message'] is String) {
+        return data['message'] as String;
+      }
+
+      return _forgotPasswordSuccessMessage;
+    } on DioException catch (error) {
+      if (error.response?.statusCode == 404) {
+        throw const AuthException(_accountNotFoundMessage);
+      }
+      throw const AuthException(_forgotPasswordErrorMessage);
     }
   }
 }
