@@ -44,4 +44,40 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.link,
   );
+
+  static final dashboardTitle = GoogleFonts.inter(
+    fontSize: 20,
+    fontWeight: FontWeight.w700,
+    color: AppColors.black,
+  );
+
+  static final cardTitle = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.black,
+  );
+
+  static TextStyle statValue({required double fontSize}) => GoogleFonts.inter(
+    fontSize: fontSize,
+    fontWeight: FontWeight.w800,
+    color: AppColors.black,
+  );
+
+  static final statLabel = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textSecondary,
+  );
+
+  static final showDetails = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.showDetails,
+  );
+
+  static final footer = GoogleFonts.inter(
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+    color: AppColors.footerGrey,
+  );
 }
