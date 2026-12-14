@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import 'dashboard_model.dart';
+import 'status_stat_model.dart';
 
 /// Fetches dashboard statistics from the backend.
 class DashboardRepository {
@@ -10,6 +11,8 @@ class DashboardRepository {
 
   static const String _loadErrorMessage =
       'Could not load dashboard data. Please check your connection and try again.';
+  static const String _loadStatusErrorMessage =
+      'Could not load status statistics. Please check your connection and try again.';
 
   final Dio _dio;
 
@@ -39,6 +42,36 @@ class DashboardRepository {
       throw const DashboardException(_loadErrorMessage);
     } on DioException catch (_) {
       throw const DashboardException(_loadErrorMessage);
+    }
+  }
+
+  Future<List<StatusStat>> getStatusStats() async {
+    try {
+      final response = await _dio.get('/status-statistics');
+      var responseData = response.data;
+
+      if (responseData is String) {
+        responseData = jsonDecode(responseData);
+      }
+
+      if (responseData is! List) {
+        throw const DashboardException(_loadStatusErrorMessage);
+      }
+
+      return responseData
+          .whereType<Map>()
+          .map(
+            (item) => StatusStat.fromJson(
+              item.map<String, dynamic>(
+                (key, value) => MapEntry(key.toString(), value),
+              ),
+            ),
+          )
+          .toList();
+    } on DioException catch (_) {
+      throw const DashboardException(_loadStatusErrorMessage);
+    } on FormatException catch (_) {
+      throw const DashboardException(_loadStatusErrorMessage);
     }
   }
 }
