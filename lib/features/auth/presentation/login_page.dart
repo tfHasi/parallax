@@ -109,10 +109,6 @@ class _LoginPageState extends State<LoginPage> {
                                       ],
                                     ),
                                     alignment: Alignment.center,
-                                    child: Text(
-                                      'LOGO',
-                                      style: AppTextStyles.logo,
-                                    ),
                                   ),
                                 ],
                               ),
