@@ -1,5 +1,9 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../bloc/remarks_bloc.dart';
+import '../bloc/remarks_event.dart';
+import '../bloc/remarks_state.dart';
 import '../data/order_model.dart';
 
 /// Shows order, merchant, customer, and history details in a draggable sheet.
@@ -20,57 +24,86 @@ class OrderDetailsSheet extends StatefulWidget {
 /// Controls when the order history tabs are revealed.
 class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
   bool _showHistory = false;
+  late final TextEditingController _remarkController;
+  late final List<Remark> _remarks;
+
+  @override
+  void initState() {
+    super.initState();
+    _remarkController = TextEditingController();
+    _remarks = List.of(widget.order.remarks);
+  }
+
+  @override
+  void dispose() {
+    _remarkController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final order = widget.order;
 
-    return DefaultTabController(
-      length: 3,
-      child: ListView(
-        controller: widget.scrollController,
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('Order Details', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          Text('Order ID: ${order.id}'),
-          Text('COD: Rs ${_formatAmount(order.cod)}'),
-          Text('Weight: ${order.weight}'),
-          Text('Created on: ${order.createdOn}'),
-          const SizedBox(height: 20),
-          _PartySection(title: 'Merchant Details', party: order.merchant),
-          const SizedBox(height: 12),
-          _PartySection(title: 'Customer Details', party: order.customer),
-          if (_showHistory) ...[
-            const SizedBox(height: 16),
-            const TabBar(
-              isScrollable: true,
-              tabs: [
-                Tab(text: 'Order History'),
-                Tab(text: 'Invoice History'),
-                Tab(text: 'General Remark'),
-              ],
+    return BlocListener<RemarksBloc, RemarksState>(
+      listener: (context, state) {
+        if (state is RemarkAdded) {
+          setState(() => _remarks.add(state.remark));
+          _remarkController.clear();
+        } else if (state is RemarkFailure) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(state.message)));
+        }
+      },
+      child: DefaultTabController(
+        length: 3,
+        child: ListView(
+          controller: widget.scrollController,
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(
+              'Order Details',
+              style: Theme.of(context).textTheme.titleLarge,
             ),
-            SizedBox(
-              height: 280,
-              child: TabBarView(
-                children: [
-                  _orderHistoryTab(order.history),
-                  _invoiceHistoryTab(order.invoices),
-                  _remarksTab(order.remarks),
+            const SizedBox(height: 12),
+            Text('Order ID: ${order.id}'),
+            Text('COD: Rs ${_formatAmount(order.cod)}'),
+            Text('Weight: ${order.weight}'),
+            Text('Created on: ${order.createdOn}'),
+            const SizedBox(height: 20),
+            _PartySection(title: 'Merchant Details', party: order.merchant),
+            const SizedBox(height: 12),
+            _PartySection(title: 'Customer Details', party: order.customer),
+            if (_showHistory) ...[
+              const SizedBox(height: 16),
+              const TabBar(
+                isScrollable: true,
+                tabs: [
+                  Tab(text: 'Order History'),
+                  Tab(text: 'Invoice History'),
+                  Tab(text: 'General Remark'),
                 ],
               ),
-            ),
-          ],
-          if (!_showHistory)
-            Center(
-              child: IconButton(
-                tooltip: 'Show order history',
-                icon: const Icon(Icons.keyboard_double_arrow_down),
-                onPressed: () => setState(() => _showHistory = true),
+              SizedBox(
+                height: 280,
+                child: TabBarView(
+                  children: [
+                    _orderHistoryTab(order.history),
+                    _invoiceHistoryTab(order.invoices),
+                    _remarksTab(),
+                  ],
+                ),
               ),
-            ),
-        ],
+            ],
+            if (!_showHistory)
+              Center(
+                child: IconButton(
+                  tooltip: 'Show order history',
+                  icon: const Icon(Icons.keyboard_double_arrow_down),
+                  onPressed: () => setState(() => _showHistory = true),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -103,15 +136,46 @@ class _OrderDetailsSheetState extends State<OrderDetailsSheet> {
     );
   }
 
-  Widget _remarksTab(List<Remark> remarks) {
-    if (remarks.isEmpty) return const Center(child: Text('Nothing here yet'));
-
-    return ListView.builder(
-      itemCount: remarks.length,
-      itemBuilder: (context, index) {
-        final remark = remarks[index];
-        return ListTile(title: Text(remark.text), subtitle: Text(remark.date));
-      },
+  Widget _remarksTab() {
+    return ListView(
+      padding: const EdgeInsets.all(8),
+      children: [
+        if (_remarks.isEmpty)
+          const ListTile(title: Text('Nothing here yet'))
+        else
+          ..._remarks.map(
+            (remark) =>
+                ListTile(title: Text(remark.text), subtitle: Text(remark.date)),
+          ),
+        TextField(
+          controller: _remarkController,
+          decoration: const InputDecoration(
+            labelText: 'Add a remark',
+            border: OutlineInputBorder(),
+          ),
+          onChanged: (_) => setState(() {}),
+        ),
+        const SizedBox(height: 8),
+        BlocBuilder<RemarksBloc, RemarksState>(
+          builder: (context, state) {
+            final isAdding = state is RemarkAdding;
+            return Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton(
+                onPressed: isAdding || _remarkController.text.trim().isEmpty
+                    ? null
+                    : () => context.read<RemarksBloc>().add(
+                        AddRemarkRequested(
+                          widget.order.id,
+                          _remarkController.text.trim(),
+                        ),
+                      ),
+                child: const Text('Add'),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

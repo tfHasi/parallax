@@ -6,6 +6,7 @@ import '../../../core/constants.dart';
 import '../bloc/orders_list_bloc.dart';
 import '../bloc/orders_list_event.dart';
 import '../bloc/orders_list_state.dart';
+import '../bloc/remarks_bloc.dart';
 import '../data/order_model.dart';
 import '../data/orders_repository.dart';
 import 'order_details_sheet.dart';
@@ -168,13 +169,19 @@ class _OrderRow extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.75,
-        minChildSize: 0.4,
-        maxChildSize: 0.95,
-        builder: (_, scrollController) =>
-            OrderDetailsSheet(order: order, scrollController: scrollController),
+      builder: (_) => BlocProvider(
+        create: (_) =>
+            RemarksBloc(OrdersRepository(Dio(BaseOptions(baseUrl: baseUrl)))),
+        child: DraggableScrollableSheet(
+          expand: false,
+          initialChildSize: 0.75,
+          minChildSize: 0.4,
+          maxChildSize: 0.95,
+          builder: (_, scrollController) => OrderDetailsSheet(
+            order: order,
+            scrollController: scrollController,
+          ),
+        ),
       ),
     );
   }
