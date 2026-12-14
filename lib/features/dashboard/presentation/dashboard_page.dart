@@ -77,7 +77,7 @@ class _DashboardContent extends StatelessWidget {
           approvedInvoice: state.data.finance.approvedInvoice,
         ),
         const SizedBox(height: 20),
-        StatusCard(statuses: state.data.statuses),
+        const StatusCard(),
         const SizedBox(height: 20),
         Center(
           child: Text('Powered by curfox.lk', style: AppTextStyles.footer),

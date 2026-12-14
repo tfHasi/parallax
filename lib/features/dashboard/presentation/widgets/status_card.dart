@@ -1,15 +1,19 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/constants.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_card.dart';
-import '../../data/dashboard_model.dart';
+import '../../bloc/status_stats_bloc.dart';
+import '../../bloc/status_stats_event.dart';
+import '../../data/dashboard_repository.dart';
+import '../status_statistics_page.dart';
 
-/// Shows a compact status summary with an on-demand details sheet.
+/// Shows a compact status summary and opens the full statistics screen.
 class StatusCard extends StatelessWidget {
-  const StatusCard({required this.statuses, super.key});
-
-  final StatusStatistics statuses;
+  const StatusCard({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,10 +44,17 @@ class StatusCard extends StatelessWidget {
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton(
-                        onPressed: () => showModalBottomSheet<void>(
-                          context: context,
-                          builder: (_) =>
-                              _StatusDetailsSheet(statuses: statuses),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => BlocProvider(
+                              create: (_) => StatusStatsBloc(
+                                DashboardRepository(
+                                  Dio(BaseOptions(baseUrl: baseUrl)),
+                                ),
+                              )..add(const StatusStatsRequested()),
+                              child: const StatusStatisticsPage(),
+                            ),
+                          ),
                         ),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.showDetails,
@@ -62,43 +73,6 @@ class StatusCard extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Lists the count for each order status in the details bottom sheet.
-class _StatusDetailsSheet extends StatelessWidget {
-  const _StatusDetailsSheet({required this.statuses});
-
-  final StatusStatistics statuses;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = <(String, int)>[
-      ('Pending', statuses.pending),
-      ('Processing', statuses.processing),
-      ('Shipped', statuses.shipped),
-      ('Delivered', statuses.delivered),
-      ('Returned', statuses.returned),
-    ];
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Status statistics',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            for (final (label, count) in rows)
-              ListTile(title: Text(label), trailing: Text('$count')),
-          ],
         ),
       ),
     );

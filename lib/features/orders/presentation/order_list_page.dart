@@ -8,6 +8,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../../core/widgets/back_header.dart';
 import '../../dashboard/presentation/dashboard_page.dart';
 import '../bloc/export_cubit.dart';
 import '../bloc/orders_list_bloc.dart';
@@ -81,7 +82,7 @@ class _OrderListContent extends StatelessWidget {
         ),
         body: Column(
           children: [
-            _buildHeader(context),
+            BackHeader(title: title, trailing: _buildHeaderDownload(context)),
             Expanded(
               child: BlocBuilder<OrdersListBloc, OrdersListState>(
                 builder: (context, state) {
@@ -94,36 +95,6 @@ class _OrderListContent extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 17),
-      child: Row(
-        children: [
-          IconButton(
-            constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-            padding: EdgeInsets.zero,
-            tooltip: 'Back',
-            icon: const Icon(
-              Icons.chevron_left,
-              size: 24,
-              color: AppColors.menuIcon,
-            ),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppTextStyles.appBarTitle,
-            ),
-          ),
-          _buildHeaderDownload(context),
-        ],
       ),
     );
   }
