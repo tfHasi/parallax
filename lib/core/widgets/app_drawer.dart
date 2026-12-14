@@ -1,11 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../features/orders/presentation/my_orders_page.dart';
 import '../theme/app_colors.dart';
 
-/// Provides the shared navigation drawer with the My Orders destination.
+/// Shows the destination available from the current screen.
 class AppDrawer extends StatelessWidget {
-  const AppDrawer({super.key});
+  const AppDrawer({
+    required this.destinationLabel,
+    required this.destinationIcon,
+    required this.onDestinationSelected,
+    super.key,
+  });
+
+  final String destinationLabel;
+  final IconData destinationIcon;
+  final VoidCallback onDestinationSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -15,16 +23,11 @@ class AppDrawer extends StatelessWidget {
           padding: EdgeInsets.zero,
           children: [
             ListTile(
-              leading: const Icon(
-                Icons.receipt_long,
-                color: AppColors.menuIcon,
-              ),
-              title: const Text('My Orders'),
+              leading: Icon(destinationIcon, color: AppColors.menuIcon),
+              title: Text(destinationLabel),
               onTap: () {
                 Navigator.of(context).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(builder: (_) => const MyOrdersPage()),
-                );
+                onDestinationSelected();
               },
             ),
           ],

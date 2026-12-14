@@ -8,6 +8,7 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../dashboard/presentation/dashboard_page.dart';
 import '../bloc/export_cubit.dart';
 import '../bloc/orders_list_bloc.dart';
 import '../bloc/orders_list_event.dart';
@@ -71,7 +72,13 @@ class _OrderListContent extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.pageBackground,
         appBar: const AppTopBar(title: 'My Orders'),
-        drawer: const AppDrawer(),
+        drawer: AppDrawer(
+          destinationLabel: 'Dashboard',
+          destinationIcon: Icons.dashboard_outlined,
+          onDestinationSelected: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const DashboardPage()),
+          ),
+        ),
         body: Column(
           children: [
             _buildHeader(context),

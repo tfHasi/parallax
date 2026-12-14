@@ -6,6 +6,7 @@ import '../../../core/constants.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_drawer.dart';
 import '../../../core/widgets/app_top_bar.dart';
+import '../../dashboard/presentation/dashboard_page.dart';
 import '../bloc/orders_summary_bloc.dart';
 import '../bloc/orders_summary_event.dart';
 import '../bloc/orders_summary_state.dart';
@@ -81,7 +82,13 @@ class _MyOrdersContent extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.pageBackground,
       appBar: const AppTopBar(title: 'My Orders'),
-      drawer: const AppDrawer(),
+      drawer: AppDrawer(
+        destinationLabel: 'Dashboard',
+        destinationIcon: Icons.dashboard_outlined,
+        onDestinationSelected: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute<void>(builder: (_) => const DashboardPage())),
+      ),
       body: BlocBuilder<OrdersSummaryBloc, OrdersSummaryState>(
         builder: (context, state) {
           return RefreshIndicator(
