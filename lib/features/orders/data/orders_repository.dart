@@ -10,6 +10,8 @@ class OrdersRepository {
 
   static const String _loadErrorMessage =
       'Could not load orders. Please check your connection and try again.';
+  static const String _addRemarkErrorMessage =
+      'Could not add the remark. Please try again.';
   static const List<String> _summaryKeys = [
     'all',
     'draft',
@@ -51,6 +53,27 @@ class OrdersRepository {
       throw const OrdersException(_loadErrorMessage);
     } on FormatException catch (_) {
       throw const OrdersException(_loadErrorMessage);
+    }
+  }
+
+  Future<Remark> addRemark(String orderId, String text) async {
+    try {
+      final response = await _dio.post(
+        '/orders/$orderId/remarks',
+        data: {'text': text},
+      );
+      final data = _asJsonMap(_decodeResponse(response.data));
+      if (data == null ||
+          !data.containsKey('text') ||
+          !data.containsKey('date')) {
+        throw const OrdersException(_addRemarkErrorMessage);
+      }
+
+      return Remark.fromJson(data);
+    } on DioException catch (_) {
+      throw const OrdersException(_addRemarkErrorMessage);
+    } on FormatException catch (_) {
+      throw const OrdersException(_addRemarkErrorMessage);
     }
   }
 }
