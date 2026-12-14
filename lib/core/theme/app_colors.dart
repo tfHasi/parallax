@@ -38,4 +38,16 @@ abstract final class AppColors {
   static const Color underline = Color(0x99000000);
   static const Color buttonShadow = Color(0x947E72F2);
   static const Color cardShadow = Color(0x1A000000);
+  static const List<Color> statusColors = [
+    Color(0xFF7E72F2),
+    Color(0xFFFF9F43),
+    Color(0xFF28C76F),
+    Color(0xFFEA5455),
+    Color(0xFF72F2E3),
+    Color(0xFF0598D1),
+  ];
+  static const Color statBoxLeft = Color(0xFFECF7FE);
+  static const Color statBoxRight = Color(0x1F65C0FC);
+  static const Color seeMore = Color(0xFF68B6EF);
+  static const Color statusStatText = Color(0xFF606060);
 }

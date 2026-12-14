@@ -152,4 +152,28 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w400,
     color: AppColors.grey,
   );
+
+  static final backHeader = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.black,
+  );
+
+  static final statusStatLabel = GoogleFonts.montserrat(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.statusStatText,
+  );
+
+  static final statusStatValue = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.black,
+  );
+
+  static final seeMore = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.seeMore,
+  );
 }
