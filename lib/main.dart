@@ -8,7 +8,7 @@ import 'core/constants.dart';
 import 'core/theme/app_colors.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/data/auth_repository.dart';
-import 'features/auth/presentation/splash_page.dart';
+import 'features/auth/presentation/login_page.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
               ),
           textTheme: GoogleFonts.interTextTheme(),
         ),
-        home: const SplashPage(),
+        home: const LoginPage(),
       ),
     );
   }
