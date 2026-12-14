@@ -102,7 +102,7 @@ class _LoginPageState extends State<LoginPage> {
                                       borderRadius: BorderRadius.circular(30),
                                       boxShadow: const [
                                         BoxShadow(
-                                          color: AppColors.logoCardShadow,
+                                          color: AppColors.cardShadow,
                                           blurRadius: 16,
                                           offset: Offset(0, 6),
                                         ),
@@ -153,7 +153,7 @@ class _LoginPageState extends State<LoginPage> {
                                   _obscurePassword
                                       ? Icons.visibility_off_outlined
                                       : Icons.visibility_outlined,
-                                  color: AppColors.iconGrey,
+                                  color: AppColors.textSecondary,
                                 ),
                               ),
                               validator: (value) {

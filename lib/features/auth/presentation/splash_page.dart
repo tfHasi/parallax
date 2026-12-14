@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/theme/app_text_styles.dart';
 import 'login_page.dart';
 
 /// Shows the merchant logo briefly before opening the login page.
@@ -28,14 +29,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Image.asset(
-          'assets/logo.png',
-          width: 160,
-          height: 160,
-          fit: BoxFit.contain,
-        ),
-      ),
+      body: Center(child: Text('LOGO', style: AppTextStyles.logo)),
     );
   }
 }
