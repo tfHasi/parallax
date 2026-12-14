@@ -73,6 +73,7 @@ flutter:
 
   assets:
     - lib/assets/delivery-boy.gif
+    - lib/assets/icons/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
