@@ -1,4 +1,4 @@
-/// Represents one order and the details shown across the order screens.
+/// Represents one order and the details displayed in the order dialog.
 class Order {
   const Order({
     required this.id,
@@ -15,11 +15,11 @@ class Order {
 
   final String id;
   final String status;
-  final double cod;
+  final num cod;
   final String weight;
   final String createdOn;
-  final Party merchant;
-  final Party customer;
+  final Merchant merchant;
+  final Customer customer;
   final List<HistoryItem> history;
   final List<InvoiceItem> invoices;
   final List<Remark> remarks;
@@ -28,11 +28,11 @@ class Order {
     return Order(
       id: _asText(json['id']),
       status: _asText(json['status']),
-      cod: _asDouble(json['cod']),
+      cod: _asNum(json['cod']),
       weight: _asText(json['weight']),
       createdOn: _asText(json['createdOn']),
-      merchant: Party.fromJson(_asJsonMap(json['merchant'])),
-      customer: Party.fromJson(_asJsonMap(json['customer'])),
+      merchant: Merchant.fromJson(_asJsonMap(json['merchant'])),
+      customer: Customer.fromJson(_asJsonMap(json['customer'])),
       history: _parseList(json['history'], HistoryItem.fromJson),
       invoices: _parseList(json['invoices'], InvoiceItem.fromJson),
       remarks: _parseList(json['remarks'], Remark.fromJson),
@@ -40,68 +40,136 @@ class Order {
   }
 }
 
-/// Holds merchant or customer contact details for an order.
-class Party {
-  const Party({required this.name, required this.phone, required this.address});
+/// Holds merchant details used by the order summary.
+class Merchant {
+  const Merchant({
+    this.name = '',
+    this.code = '',
+    this.pickupAddress = '',
+    this.originCity = '',
+    this.originWarehouse = '',
+  });
 
   final String name;
-  final String phone;
-  final String address;
+  final String code;
+  final String pickupAddress;
+  final String originCity;
+  final String originWarehouse;
 
-  factory Party.fromJson(Map<String, dynamic> json) {
-    return Party(
+  factory Merchant.fromJson(Map<String, dynamic> json) {
+    return Merchant(
       name: _asText(json['name']),
-      phone: _asText(json['phone']),
-      address: _asText(json['address']),
+      code: _asText(json['code']),
+      pickupAddress: _asText(json['pickupAddress']),
+      originCity: _asText(json['originCity']),
+      originWarehouse: _asText(json['originWarehouse']),
     );
   }
 }
 
-/// Holds one order-history title and date.
-class HistoryItem {
-  const HistoryItem({required this.title, required this.date});
+/// Holds customer identity and destination details.
+class Customer {
+  const Customer({
+    this.name = '',
+    this.city = '',
+    this.email = '',
+    this.phone = '',
+    this.destinationCity = '',
+    this.destinationWarehouse = '',
+  });
 
-  final String title;
-  final String date;
+  final String name;
+  final String city;
+  final String email;
+  final String phone;
+  final String destinationCity;
+  final String destinationWarehouse;
+
+  factory Customer.fromJson(Map<String, dynamic> json) {
+    return Customer(
+      name: _asText(json['name']),
+      city: _asText(json['city']),
+      email: _asText(json['email']),
+      phone: _asText(json['phone']),
+      destinationCity: _asText(json['destinationCity']),
+      destinationWarehouse: _asText(json['destinationWarehouse']),
+    );
+  }
+}
+
+/// Holds one order-history timeline entry.
+class HistoryItem {
+  const HistoryItem({
+    this.status = '',
+    this.description = '',
+    this.userName = '',
+    this.userRole = '',
+  });
+
+  final String status;
+  final String description;
+  final String userName;
+  final String userRole;
 
   factory HistoryItem.fromJson(Map<String, dynamic> json) {
     return HistoryItem(
-      title: _asText(json['title']),
-      date: _asText(json['date']),
+      status: _asText(json['status']),
+      description: _asText(json['description']),
+      userName: _asText(json['userName']),
+      userRole: _asText(json['userRole']),
     );
   }
 }
 
-/// Holds one invoice-history entry.
+/// Holds one invoice-history timeline entry.
 class InvoiceItem {
   const InvoiceItem({
-    required this.title,
-    required this.date,
-    required this.amount,
+    this.status = '',
+    this.amount = 0,
+    this.userName = '',
+    this.userRole = '',
   });
 
-  final String title;
-  final String date;
-  final double amount;
+  final String status;
+  final num amount;
+  final String userName;
+  final String userRole;
 
   factory InvoiceItem.fromJson(Map<String, dynamic> json) {
     return InvoiceItem(
-      title: _asText(json['title']),
-      date: _asText(json['date']),
-      amount: _asDouble(json['amount']),
+      status: _asText(json['status']),
+      amount: _asNum(json['amount']),
+      userName: _asText(json['userName']),
+      userRole: _asText(json['userRole']),
     );
   }
 }
 
-/// Holds one read-only order remark and its date.
+/// Holds one order remark and its read status.
 class Remark {
-  const Remark({required this.text, required this.date});
+  const Remark({
+    this.remarkedBy = '',
+    this.remark = '',
+    this.tags = const [],
+    this.date = '',
+    this.readBy = 0,
+  });
 
-  final String text;
+  final String remarkedBy;
+  final String remark;
+  final List<String> tags;
   final String date;
+  final int readBy;
 
   factory Remark.fromJson(Map<String, dynamic> json) {
-    return Remark(text: _asText(json['text']), date: _asText(json['date']));
+    final rawTags = json['tags'];
+    return Remark(
+      remarkedBy: _asText(json['remarkedBy']),
+      remark: _asText(json['remark']),
+      tags: rawTags is List ? rawTags.map(_asText).toList() : const [],
+      date: _asText(json['date']),
+      readBy: _asInt(json['readBy']),
+    );
   }
 }
 
@@ -122,7 +190,12 @@ List<T> _parseList<T>(Object? value, T Function(Map<String, dynamic>) parse) {
 
 String _asText(Object? value) => value?.toString() ?? '';
 
-double _asDouble(Object? value) {
-  if (value is num) return value.toDouble();
-  return double.tryParse(value?.toString() ?? '') ?? 0;
+num _asNum(Object? value) {
+  if (value is num) return value;
+  return num.tryParse(value?.toString() ?? '') ?? 0;
+}
+
+int _asInt(Object? value) {
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '') ?? 0;
 }

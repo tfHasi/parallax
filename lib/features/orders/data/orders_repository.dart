@@ -60,12 +60,10 @@ class OrdersRepository {
     try {
       final response = await _dio.post(
         '/orders/$orderId/remarks',
-        data: {'text': text},
+        data: {'remark': text},
       );
       final data = _asJsonMap(_decodeResponse(response.data));
-      if (data == null ||
-          !data.containsKey('text') ||
-          !data.containsKey('date')) {
+      if (data == null) {
         throw const OrdersException(_addRemarkErrorMessage);
       }
 

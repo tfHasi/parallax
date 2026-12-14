@@ -41,7 +41,7 @@ class ExportService {
         excel.appendRow(_sheetName, [
           TextCellValue(order.id),
           TextCellValue(order.status),
-          DoubleCellValue(order.cod),
+          DoubleCellValue(order.cod.toDouble()),
           TextCellValue(order.weight),
           TextCellValue(order.createdOn),
           TextCellValue(order.customer.name),
