@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -6,8 +7,11 @@ import 'core/constants.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/splash_page.dart';
+import 'firebase_options.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
@@ -18,16 +22,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AuthBloc(
-        AuthRepository(
-          Dio(
-            BaseOptions(
-              baseUrl: baseUrl,
-              headers: {'x-mock-match-request-body': 'true'},
-            ),
-          ),
-        ),
-      ),
+      create: (_) =>
+          AuthBloc(AuthRepository(Dio(BaseOptions(baseUrl: baseUrl)))),
       child: MaterialApp(
         title: 'Parallax Orders',
         theme: ThemeData(useMaterial3: true),
