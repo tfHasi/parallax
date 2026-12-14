@@ -15,6 +15,16 @@ abstract final class AppColors {
   static const Color appBarIcon = Color(0xFF5D6470);
   static const Color showDetails = Color(0xFF6ACCF5);
   static const Color footerGrey = Color(0xFF979797);
+  static const Color orderLabelGrey = Color(0xFF7C7070);
+  static const Color orderIdGrey = Color(0xFF606060);
+  static const Color confirmedChipBackground = Color(0x2B0598D1);
+  static const Color confirmedChipText = Color(0xFF1E73BE);
+  static const Color cancelledChipBackground = Color(0x4AEF734C);
+  static const Color cancelledChipText = Color(0xFF822E22);
+  static const Color deliveredChipBackground = Color(0x4A9AF5A3);
+  static const Color deliveredChipText = Color(0xFF19813C);
+  static const Color otherChipBackground = Color(0x26606060);
+  static const Color otherChipText = Color(0xFF606060);
   static const Color hint = Color(0x807C7070);
   static const Color underline = Color(0x99000000);
   static const Color buttonShadow = Color(0x947E72F2);

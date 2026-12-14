@@ -45,9 +45,9 @@ abstract final class AppTextStyles {
     color: AppColors.link,
   );
 
-  static final dashboardTitle = GoogleFonts.inter(
-    fontSize: 20,
-    fontWeight: FontWeight.w700,
+  static final appBarTitle = GoogleFonts.inter(
+    fontSize: 18,
+    fontWeight: FontWeight.w500,
     color: AppColors.black,
   );
 
@@ -79,5 +79,28 @@ abstract final class AppTextStyles {
     fontSize: 11,
     fontWeight: FontWeight.w700,
     color: AppColors.footerGrey,
+  );
+
+  static final orderCount = GoogleFonts.inter(
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    color: AppColors.black,
+  );
+
+  static final orderLabel = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w500,
+    color: AppColors.orderLabelGrey,
+  );
+
+  static final statusChip = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  );
+
+  static final orderId = GoogleFonts.montserrat(
+    fontSize: 14,
+    fontWeight: FontWeight.w600,
+    color: AppColors.orderIdGrey,
   );
 }
