@@ -176,4 +176,25 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.seeMore,
   );
+
+  static final forgotPasswordTitle = GoogleFonts.inter(
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -0.25,
+    color: AppColors.black,
+  );
+
+  static final forgotPasswordBody = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    height: 2,
+    letterSpacing: -0.25,
+    color: AppColors.black,
+  );
+
+  static final forgotPasswordError = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: AppColors.errorRed,
+  );
 }

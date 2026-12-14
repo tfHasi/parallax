@@ -36,6 +36,8 @@ abstract final class AppColors {
   static const Color closeIcon = Color(0x992E3A59);
   static const Color hint = Color(0x807C7070);
   static const Color underline = Color(0x99000000);
+  static const Color fieldUnderline = Color(0xFF979797);
+  static const Color errorRed = Color(0xFFB42318);
   static const Color buttonShadow = Color(0x947E72F2);
   static const Color cardShadow = Color(0x1A000000);
   static const List<Color> statusColors = [
