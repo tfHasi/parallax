@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/constants.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_text_styles.dart';
 import '../bloc/dashboard_bloc.dart';
 import '../bloc/dashboard_event.dart';
 import '../bloc/dashboard_state.dart';
@@ -34,17 +36,54 @@ class _DashboardContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.pageBackground,
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        backgroundColor: AppColors.white,
+        surfaceTintColor: AppColors.white,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        centerTitle: true,
+        leading: Builder(
+          builder: (context) => IconButton(
+            onPressed: () => Scaffold.of(context).openDrawer(),
+            icon: const Icon(Icons.menu, color: AppColors.menuIcon),
+          ),
+        ),
+        title: Text('Dashboard', style: AppTextStyles.dashboardTitle),
         actions: [
-          TextButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const MyOrdersPage()),
+          IconButton(
+            onPressed: () {},
+            tooltip: 'Notifications',
+            icon: const Icon(
+              Icons.notifications_none,
+              color: AppColors.appBarIcon,
             ),
-            icon: const Icon(Icons.receipt_long),
-            label: const Text('My Orders'),
           ),
         ],
+      ),
+      drawer: Drawer(
+        child: SafeArea(
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              ListTile(
+                leading: const Icon(
+                  Icons.receipt_long,
+                  color: AppColors.menuIcon,
+                ),
+                title: const Text('My Orders'),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const MyOrdersPage(),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
       ),
       body: BlocBuilder<DashboardBloc, DashboardState>(
         builder: (context, state) {
@@ -52,7 +91,7 @@ class _DashboardContent extends StatelessWidget {
             onRefresh: () => _refreshDashboard(context),
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 16),
               children: _buildContent(context, state),
             ),
           );
@@ -68,15 +107,19 @@ class _DashboardContent extends StatelessWidget {
           orderCount: state.data.orders.count,
           totalDeliveryCharge: state.data.orders.totalDeliveryCharge,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         FinanceStatsCard(
           invoiceValue: state.data.finance.invoiceValue,
           pendingInvoice: state.data.finance.pendingInvoice,
           paidInvoiceValue: state.data.finance.paidInvoiceValue,
           approvedInvoice: state.data.finance.approvedInvoice,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         StatusCard(statuses: state.data.statuses),
+        const SizedBox(height: 20),
+        Center(
+          child: Text('Powered by curfox.lk', style: AppTextStyles.footer),
+        ),
       ];
     }
 
