@@ -17,7 +17,7 @@ import '../bloc/remarks_bloc.dart';
 import '../data/export_service.dart';
 import '../data/order_model.dart';
 import '../data/orders_repository.dart';
-import 'order_details_sheet.dart';
+import 'order_details_dialog.dart';
 import 'widgets/status_chip.dart';
 
 /// Loads and displays orders filtered by the selected order type.
@@ -300,23 +300,14 @@ class _OrderRow extends StatelessWidget {
   }
 
   Future<void> _showOrderDetails(BuildContext context) {
-    return showModalBottomSheet<void>(
+    return showDialog<void>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
+      barrierDismissible: true,
+      barrierColor: AppColors.dialogBarrier,
       builder: (_) => BlocProvider(
         create: (_) =>
             RemarksBloc(OrdersRepository(Dio(BaseOptions(baseUrl: baseUrl)))),
-        child: DraggableScrollableSheet(
-          expand: false,
-          initialChildSize: 0.75,
-          minChildSize: 0.4,
-          maxChildSize: 0.95,
-          builder: (_, scrollController) => OrderDetailsSheet(
-            order: order,
-            scrollController: scrollController,
-          ),
-        ),
+        child: OrderDetailsDialog(order: order),
       ),
     );
   }
