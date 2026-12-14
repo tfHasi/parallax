@@ -9,6 +9,9 @@ import '../../dashboard/presentation/dashboard_page.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../bloc/forgot_password_cubit.dart';
+import '../data/auth_repository.dart';
+import 'forgot_password_dialog.dart';
 
 /// Collects merchant credentials and displays authentication progress/results.
 class LoginPage extends StatefulWidget {
@@ -40,6 +43,17 @@ class _LoginPageState extends State<LoginPage> {
       LoginSubmitted(
         email: _emailController.text.trim(),
         password: _passwordController.text,
+      ),
+    );
+  }
+
+  void _openForgotPasswordDialog() {
+    showDialog<void>(
+      context: context,
+      barrierColor: AppColors.dialogBarrier,
+      builder: (_) => BlocProvider(
+        create: (_) => ForgotPasswordCubit(AuthRepository()),
+        child: const ForgotPasswordDialog(),
       ),
     );
   }
@@ -205,15 +219,7 @@ class _LoginPageState extends State<LoginPage> {
                             const SizedBox(height: 16),
                             Center(
                               child: TextButton(
-                                onPressed: () {
-                                  ScaffoldMessenger.of(context)
-                                    ..hideCurrentSnackBar()
-                                    ..showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Coming soon'),
-                                      ),
-                                    );
-                                },
+                                onPressed: _openForgotPasswordDialog,
                                 style: TextButton.styleFrom(
                                   foregroundColor: AppColors.link,
                                   padding: EdgeInsets.zero,
