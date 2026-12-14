@@ -8,3 +8,6 @@ String compactCount(num count) {
       : compact;
   return '${value}k';
 }
+
+/// Formats a numeric amount with exactly two decimal places.
+String formatAmount(num amount) => amount.toStringAsFixed(2);
