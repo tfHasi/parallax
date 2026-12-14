@@ -41,7 +41,7 @@ class UnderlineTextField extends StatelessWidget {
         isDense: true,
         hintText: hint,
         hintStyle: AppTextStyles.fieldHint,
-        prefixIcon: Icon(icon, color: AppColors.iconGrey, size: 20),
+        prefixIcon: Icon(icon, color: AppColors.textSecondary, size: 20),
         prefixIconConstraints: const BoxConstraints(
           minWidth: 40,
           minHeight: 40,

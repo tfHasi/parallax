@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/format.dart';
+import '../../../../core/widgets/app_card.dart';
+import 'stat_item.dart';
+
 /// Displays the order count and total delivery charge.
 class OrderStatsCard extends StatelessWidget {
   const OrderStatsCard({
@@ -13,62 +18,39 @@ class OrderStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text('Order statistics', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
+    return AppCard(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
           children: [
-            _StatisticCard(label: 'Order count', value: orderCount.toString()),
-            _StatisticCard(
-              label: 'Total delivery charge',
-              value: _formatAmount(totalDeliveryCharge),
+            Text('Orders Statistics', style: AppTextStyles.cardTitle),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: StatItem(
+                    iconAsset: 'lib/assets/icons/money_bag.png',
+                    iconSize: 45,
+                    value: compactCount(orderCount),
+                    label: 'Orders Count',
+                    valueFontSize: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatItem(
+                    iconAsset: 'lib/assets/icons/money_exchange.png',
+                    iconSize: 40,
+                    value: compactCount(totalDeliveryCharge),
+                    label: 'Total Delivery Charge',
+                    valueFontSize: 24,
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Gives one dashboard metric a compact summary-card layout.
-class _StatisticCard extends StatelessWidget {
-  const _StatisticCard({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 156,
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 8),
-              Text(value, style: Theme.of(context).textTheme.headlineSmall),
-            ],
-          ),
         ),
       ),
     );
   }
-}
-
-String _formatAmount(num amount) {
-  final roundedAmount = amount.round();
-  final digits = roundedAmount.abs().toString();
-  final formatted = digits.replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => ',',
-  );
-  return roundedAmount < 0 ? '-$formatted' : formatted;
 }

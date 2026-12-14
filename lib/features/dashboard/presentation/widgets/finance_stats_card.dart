@@ -1,5 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/utils/format.dart';
+import '../../../../core/widgets/app_card.dart';
+import 'stat_item.dart';
+
 /// Displays the invoice value and payment totals.
 class FinanceStatsCard extends StatelessWidget {
   const FinanceStatsCard({
@@ -17,76 +22,63 @@ class FinanceStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Finance statistics',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
+    return AppCard(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
           children: [
-            _FinanceMetricCard(label: 'Invoice value', amount: invoiceValue),
-            _FinanceMetricCard(
-              label: 'Pending invoice',
-              amount: pendingInvoice,
+            Text('Finance Statistics', style: AppTextStyles.cardTitle),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: StatItem(
+                    iconAsset: 'lib/assets/icons/tax.png',
+                    iconSize: 45,
+                    value: compactCount(invoiceValue),
+                    label: 'Invoice value',
+                    valueFontSize: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatItem(
+                    iconAsset: 'lib/assets/icons/analytics.png',
+                    iconSize: 45,
+                    value: compactCount(pendingInvoice),
+                    label: 'Pending Invoice',
+                    valueFontSize: 20,
+                  ),
+                ),
+              ],
             ),
-            _FinanceMetricCard(
-              label: 'Paid invoice value',
-              amount: paidInvoiceValue,
-            ),
-            _FinanceMetricCard(
-              label: 'Approved invoice',
-              amount: approvedInvoice,
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: StatItem(
+                    iconAsset: 'lib/assets/icons/coins.png',
+                    iconSize: 45,
+                    value: compactCount(paidInvoiceValue),
+                    label: 'Paid Invoice value',
+                    valueFontSize: 20,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: StatItem(
+                    iconAsset: 'lib/assets/icons/approval.png',
+                    iconSize: 45,
+                    value: compactCount(approvedInvoice),
+                    label: 'Approved Invoice',
+                    valueFontSize: 20,
+                  ),
+                ),
+              ],
             ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Formats one monetary total inside a summary card.
-class _FinanceMetricCard extends StatelessWidget {
-  const _FinanceMetricCard({required this.label, required this.amount});
-
-  final String label;
-  final double amount;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 156,
-      child: Card(
-        margin: EdgeInsets.zero,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: Theme.of(context).textTheme.bodyMedium),
-              const SizedBox(height: 8),
-              Text(
-                _formatAmount(amount),
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-            ],
-          ),
         ),
       ),
     );
   }
-}
-
-String _formatAmount(num amount) {
-  final roundedAmount = amount.round();
-  final digits = roundedAmount.abs().toString();
-  final formatted = digits.replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (_) => ',',
-  );
-  return roundedAmount < 0 ? '-$formatted' : formatted;
 }
