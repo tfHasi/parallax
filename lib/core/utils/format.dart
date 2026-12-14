@@ -1,6 +1,6 @@
-/// Formats large integer counts using a compact thousands suffix.
-String compactCount(int count) {
-  if (count.abs() < 1000) return count.toString();
+/// Formats values as integers below one thousand and compact thousands above.
+String compactCount(num count) {
+  if (count.abs() < 1000) return count.round().toString();
 
   final compact = (count / 1000).toStringAsFixed(1);
   final value = compact.endsWith('.0')
