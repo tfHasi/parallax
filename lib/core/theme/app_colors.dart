@@ -25,6 +25,15 @@ abstract final class AppColors {
   static const Color deliveredChipText = Color(0xFF19813C);
   static const Color otherChipBackground = Color(0x26606060);
   static const Color otherChipText = Color(0xFF606060);
+  static const Color timelineLine = Color(0xFF46C1ED);
+  static const Color timelineDot = Color(0xFF42BFEC);
+  static const Color cardBorder = Color(0xFFDADADA);
+  static const Color dialogBarrier = Color(0x24000000);
+  static const Color summaryPill = Color(0xFFF8FAFF);
+  static const Color avatarBorder = Color(0xFF007FFF);
+  static const Color tagBg = Color(0x66FDCACA);
+  static const Color tagText = Color(0xFFB42323);
+  static const Color closeIcon = Color(0x992E3A59);
   static const Color hint = Color(0x807C7070);
   static const Color underline = Color(0x99000000);
   static const Color buttonShadow = Color(0x947E72F2);

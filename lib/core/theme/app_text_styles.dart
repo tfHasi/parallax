@@ -103,4 +103,53 @@ abstract final class AppTextStyles {
     fontWeight: FontWeight.w600,
     color: AppColors.orderIdGrey,
   );
+
+  static final detailDialogTitle = GoogleFonts.inter(
+    fontSize: 15,
+    fontWeight: FontWeight.w500,
+    color: AppColors.orderIdGrey,
+  );
+
+  static final summaryOrderId = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: AppColors.black,
+  );
+
+  static final detailText = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: AppColors.black,
+  );
+
+  static final detailHeading = GoogleFonts.inter(
+    fontSize: 14,
+    fontWeight: FontWeight.w400,
+    color: AppColors.black,
+  );
+
+  static final detailsTab = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: AppColors.black,
+  );
+
+  static final remarkText = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0.5,
+    color: AppColors.black,
+  );
+
+  static final remarkTag = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w500,
+    color: AppColors.tagText,
+  );
+
+  static final emptyDialog = GoogleFonts.inter(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: AppColors.grey,
+  );
 }
