@@ -12,6 +12,7 @@ class OrdersRepository {
       'Could not load orders. Please check your connection and try again.';
   static const String _addRemarkErrorMessage =
       'Could not add the remark. Please try again.';
+  static const String _remarkAuthor = 'TestMerchant';
   static const List<String> _summaryKeys = [
     'all',
     'draft',
@@ -58,16 +59,31 @@ class OrdersRepository {
 
   Future<Remark> addRemark(String orderId, String text) async {
     try {
+      final submittedAt = DateTime.now().toUtc().toIso8601String();
       final response = await _dio.post(
         '/orders/$orderId/remarks',
-        data: {'remark': text},
+        data: {
+          'remark': text,
+          'remarkedBy': _remarkAuthor,
+          'date': submittedAt,
+        },
       );
       final data = _asJsonMap(_decodeResponse(response.data));
       if (data == null) {
         throw const OrdersException(_addRemarkErrorMessage);
       }
 
-      return Remark.fromJson(data);
+      final normalizedData = Map<String, dynamic>.of(data);
+      normalizedData['remarkedBy'] = _remarkAuthor;
+      if (_asText(normalizedData['remark']).isEmpty &&
+          _asText(normalizedData['text']).isNotEmpty) {
+        normalizedData['remark'] = normalizedData['text'];
+      }
+      if (!_hasTime(_asText(normalizedData['date']))) {
+        normalizedData['date'] = submittedAt;
+      }
+
+      return Remark.fromJson(normalizedData);
     } on DioException catch (_) {
       throw const OrdersException(_addRemarkErrorMessage);
     } on FormatException catch (_) {
@@ -102,3 +118,7 @@ int _asInt(Object? value) {
   if (value is num) return value.toInt();
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
+
+String _asText(Object? value) => value?.toString() ?? '';
+
+bool _hasTime(String value) => RegExp(r'\d{1,2}:\d{2}').hasMatch(value);
