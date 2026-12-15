@@ -247,7 +247,7 @@ class _OrderRow extends StatelessWidget {
                     ),
                     child: StatusChip(status: order.status),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 2),
                   IconButton(
                     constraints: const BoxConstraints.tightFor(
                       width: 28,
