@@ -24,12 +24,16 @@ void main() {
       when(
         () => dio.post<dynamic>(
           '/orders/order-1/remarks',
-          data: {'text': 'Called customer'},
+          data: any(named: 'data'),
         ),
       ).thenAnswer(
         (_) async => Response<dynamic>(
           requestOptions: RequestOptions(path: '/orders/order-1/remarks'),
-          data: {'text': 'Called customer', 'date': '2026-12-14'},
+          data: {
+            'remarkedBy': 'Backend User',
+            'text': 'Called customer',
+            'date': '2026-12-14',
+          },
         ),
       );
       return RemarksBloc(repository);
@@ -39,16 +43,30 @@ void main() {
     expect: () => [
       isA<RemarkAdding>(),
       isA<RemarkAdded>()
-          .having((state) => state.remark.text, 'text', 'Called customer')
-          .having((state) => state.remark.date, 'date', '2026-12-14'),
+          .having(
+            (state) => state.remark.remarkedBy,
+            'remarkedBy',
+            'TestMerchant',
+          )
+          .having((state) => state.remark.remark, 'remark', 'Called customer')
+          .having(
+            (state) => DateTime.tryParse(state.remark.date),
+            'date with time',
+            isNotNull,
+          ),
     ],
     verify: (_) {
-      verify(
-        () => dio.post<dynamic>(
-          '/orders/order-1/remarks',
-          data: {'text': 'Called customer'},
-        ),
-      ).called(1);
+      final requestData =
+          verify(
+                () => dio.post<dynamic>(
+                  '/orders/order-1/remarks',
+                  data: captureAny(named: 'data'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
+      expect(requestData['remark'], 'Called customer');
+      expect(requestData['remarkedBy'], 'TestMerchant');
+      expect(DateTime.tryParse(requestData['date'] as String), isNotNull);
     },
   );
 
@@ -58,7 +76,7 @@ void main() {
       when(
         () => dio.post<dynamic>(
           '/orders/order-1/remarks',
-          data: {'text': 'Called customer'},
+          data: any(named: 'data'),
         ),
       ).thenThrow(
         DioException(
