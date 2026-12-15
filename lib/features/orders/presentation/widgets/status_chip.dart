@@ -41,14 +41,13 @@ class StatusChip extends StatelessWidget {
         color: colors.background,
         borderRadius: BorderRadius.circular(16),
       ),
-      child: Center(
-        child: Text(
-          status,
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.statusChip.copyWith(color: colors.foreground),
-        ),
+      child: Text(
+        status,
+        textAlign: TextAlign.center,
+        maxLines: 1,
+        softWrap: false,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.statusChip.copyWith(color: colors.foreground),
       ),
     );
   }
