@@ -19,7 +19,7 @@ void main() {
   });
 
   blocTest<RemarksBloc, RemarksState>(
-    'posts a remark and emits the parsed response',
+    'returns the submitted remark instead of mock response values',
     build: () {
       when(
         () => dio.post<dynamic>(
@@ -31,8 +31,8 @@ void main() {
           requestOptions: RequestOptions(path: '/orders/order-1/remarks'),
           data: {
             'remarkedBy': 'Backend User',
-            'text': 'Called customer',
-            'date': '2026-12-14',
+            'remark': 'Stock sold out',
+            'date': '08/06/2023 20:28',
           },
         ),
       );
@@ -50,9 +50,11 @@ void main() {
           )
           .having((state) => state.remark.remark, 'remark', 'Called customer')
           .having(
-            (state) => DateTime.tryParse(state.remark.date),
-            'date with time',
-            isNotNull,
+            (state) =>
+                RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$')
+                    .hasMatch(state.remark.date),
+            'mock-format date',
+            isTrue,
           ),
     ],
     verify: (_) {
@@ -66,7 +68,10 @@ void main() {
               as Map<String, dynamic>;
       expect(requestData['remark'], 'Called customer');
       expect(requestData['remarkedBy'], 'TestMerchant');
-      expect(DateTime.tryParse(requestData['date'] as String), isNotNull);
+      expect(
+        requestData['date'],
+        matches(RegExp(r'^\d{2}/\d{2}/\d{4} \d{2}:\d{2}$')),
+      );
     },
   );
 
