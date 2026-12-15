@@ -15,7 +15,6 @@ class AuthRepository {
       'Could not send reset instructions. Try again.';
   static const String _forgotPasswordSuccessMessage =
       'Password reset instructions sent';
-
   final Dio _dio;
 
   Future<String> login({
@@ -26,6 +25,12 @@ class AuthRepository {
       final response = await _dio.post(
         '/login',
         data: {'email': email, 'password': password},
+        options: Options(
+          headers: {
+            'x-mock-match-request-body': 'true',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
       final data = response.data;
 
@@ -38,7 +43,8 @@ class AuthRepository {
 
       throw const AuthException(_serverErrorMessage);
     } on DioException catch (error) {
-      if (error.response?.statusCode == 401) {
+      if (error.response?.statusCode == 401 ||
+          error.response?.statusCode == 404) {
         throw const AuthException(_invalidCredentialsMessage);
       }
       throw const AuthException(_serverErrorMessage);
@@ -50,6 +56,12 @@ class AuthRepository {
       final response = await _dio.post(
         '/forgot-password',
         data: {'email': email},
+        options: Options(
+          headers: {
+            'x-mock-match-request-body': 'true',
+            'Content-Type': 'application/json',
+          },
+        ),
       );
       final data = response.data;
 
