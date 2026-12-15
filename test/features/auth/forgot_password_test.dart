@@ -15,26 +15,39 @@ class _MockDio extends Mock implements Dio {}
 class _MockAuthRepository extends Mock implements AuthRepository {}
 
 void main() {
-  const email = 'person@example.com';
+  const email = 'merchant@test.com';
 
   test(
     'forgotPassword posts the email and returns the response message',
     () async {
       final dio = _MockDio();
-      when(() => dio.post<dynamic>('/forgot-password', data: {'email': email}))
-          .thenAnswer(
-            (_) async => Response<dynamic>(
-              requestOptions: RequestOptions(path: '/forgot-password'),
-              data: {'message': 'Check your email'},
-            ),
-          );
+      when(
+        () => dio.post<dynamic>(
+          '/forgot-password',
+          data: {'email': email},
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/forgot-password'),
+          data: {'message': 'Check your email'},
+        ),
+      );
 
       final message = await AuthRepository(dio).forgotPassword(email);
 
       expect(message, 'Check your email');
-      verify(
-        () => dio.post<dynamic>('/forgot-password', data: {'email': email}),
-      ).called(1);
+      final options =
+          verify(
+                () => dio.post<dynamic>(
+                  '/forgot-password',
+                  data: {'email': email},
+                  options: captureAny(named: 'options'),
+                ),
+              ).captured.single
+              as Options;
+      expect(options.headers?['x-mock-match-request-body'], 'true');
+      expect(options.headers?['Content-Type'], 'application/json');
     },
   );
 
@@ -42,13 +55,18 @@ void main() {
     'forgotPassword uses the default message when response has no message',
     () async {
       final dio = _MockDio();
-      when(() => dio.post<dynamic>('/forgot-password', data: {'email': email}))
-          .thenAnswer(
-            (_) async => Response<dynamic>(
-              requestOptions: RequestOptions(path: '/forgot-password'),
-              data: <String, dynamic>{},
-            ),
-          );
+      when(
+        () => dio.post<dynamic>(
+          '/forgot-password',
+          data: {'email': email},
+          options: any(named: 'options'),
+        ),
+      ).thenAnswer(
+        (_) async => Response<dynamic>(
+          requestOptions: RequestOptions(path: '/forgot-password'),
+          data: <String, dynamic>{},
+        ),
+      );
 
       expect(
         await AuthRepository(dio).forgotPassword(email),
@@ -57,21 +75,27 @@ void main() {
     },
   );
 
-  test('forgotPassword maps 404 to the account-not-found message', () async {
+  test('forgotPassword forwards unknown emails to the mock server', () async {
     final dio = _MockDio();
-    when(() => dio.post<dynamic>('/forgot-password', data: {'email': email}))
-        .thenThrow(
-          DioException(
-            requestOptions: RequestOptions(path: '/forgot-password'),
-            response: Response<dynamic>(
-              requestOptions: RequestOptions(path: '/forgot-password'),
-              statusCode: 404,
-            ),
-          ),
-        );
+    const unknownEmail = 'other@example.com';
+    when(
+      () => dio.post<dynamic>(
+        '/forgot-password',
+        data: {'email': unknownEmail},
+        options: any(named: 'options'),
+      ),
+    ).thenThrow(
+      DioException(
+        requestOptions: RequestOptions(path: '/forgot-password'),
+        response: Response<dynamic>(
+          requestOptions: RequestOptions(path: '/forgot-password'),
+          statusCode: 404,
+        ),
+      ),
+    );
 
-    expect(
-      AuthRepository(dio).forgotPassword(email),
+    await expectLater(
+      AuthRepository(dio).forgotPassword(unknownEmail),
       throwsA(
         isA<AuthException>().having(
           (error) => error.message,
@@ -80,22 +104,34 @@ void main() {
         ),
       ),
     );
+    verify(
+      () => dio.post<dynamic>(
+        '/forgot-password',
+        data: {'email': unknownEmail},
+        options: any(named: 'options'),
+      ),
+    ).called(1);
   });
 
   test(
     'forgotPassword maps other request failures to a friendly message',
     () async {
       final dio = _MockDio();
-      when(() => dio.post<dynamic>('/forgot-password', data: {'email': email}))
-          .thenThrow(
-            DioException(
-              requestOptions: RequestOptions(path: '/forgot-password'),
-              response: Response<dynamic>(
-                requestOptions: RequestOptions(path: '/forgot-password'),
-                statusCode: 500,
-              ),
-            ),
-          );
+      when(
+        () => dio.post<dynamic>(
+          '/forgot-password',
+          data: {'email': email},
+          options: any(named: 'options'),
+        ),
+      ).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/forgot-password'),
+          response: Response<dynamic>(
+            requestOptions: RequestOptions(path: '/forgot-password'),
+            statusCode: 500,
+          ),
+        ),
+      );
 
       expect(
         AuthRepository(dio).forgotPassword(email),
