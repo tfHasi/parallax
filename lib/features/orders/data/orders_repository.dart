@@ -59,34 +59,13 @@ class OrdersRepository {
 
   Future<Remark> addRemark(String orderId, String text) async {
     try {
-      final submittedAt = DateTime.now().toUtc().toIso8601String();
-      final response = await _dio.post(
+      final date = _formatRemarkDate(DateTime.now());
+      await _dio.post(
         '/orders/$orderId/remarks',
-        data: {
-          'remark': text,
-          'remarkedBy': _remarkAuthor,
-          'date': submittedAt,
-        },
+        data: {'remark': text, 'remarkedBy': _remarkAuthor, 'date': date},
       );
-      final data = _asJsonMap(_decodeResponse(response.data));
-      if (data == null) {
-        throw const OrdersException(_addRemarkErrorMessage);
-      }
-
-      final normalizedData = Map<String, dynamic>.of(data);
-      normalizedData['remarkedBy'] = _remarkAuthor;
-      if (_asText(normalizedData['remark']).isEmpty &&
-          _asText(normalizedData['text']).isNotEmpty) {
-        normalizedData['remark'] = normalizedData['text'];
-      }
-      if (!_hasTime(_asText(normalizedData['date']))) {
-        normalizedData['date'] = submittedAt;
-      }
-
-      return Remark.fromJson(normalizedData);
+      return Remark(remarkedBy: _remarkAuthor, remark: text, date: date);
     } on DioException catch (_) {
-      throw const OrdersException(_addRemarkErrorMessage);
-    } on FormatException catch (_) {
       throw const OrdersException(_addRemarkErrorMessage);
     }
   }
@@ -119,6 +98,9 @@ int _asInt(Object? value) {
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
-String _asText(Object? value) => value?.toString() ?? '';
-
-bool _hasTime(String value) => RegExp(r'\d{1,2}:\d{2}').hasMatch(value);
+String _formatRemarkDate(DateTime date) =>
+    '${date.day.toString().padLeft(2, '0')}/'
+    '${date.month.toString().padLeft(2, '0')}/'
+    '${date.year} '
+    '${date.hour.toString().padLeft(2, '0')}:'
+    '${date.minute.toString().padLeft(2, '0')}';
